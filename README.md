@@ -25,6 +25,18 @@ API 默认监听 `127.0.0.1:19341`。接口文档在 `/api/docs`，机器可读�
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
 
+## 峰高模型盲评
+
+`/api/blind` 提供装台组的峰高模型盲评。分析员登记参评模型（`/blind/models`）和未揭榜留出批（`/blind/batches`，接口始终不返回实测峰高），创建场次并挂批（`/blind/events`、`/blind/events/{id}/batches`），各模型提交逐缝预测（`/blind/events/{id}/predictions`）。交齐各缝预测后自动锁卷，锁卷后预测冻结。负责人 `POST /blind/events/{id}/unveil` 揭榜：并发揭榜由占批指纹唯一约束串行化，先揭榜的一场占下在榜批，另一场撤掉重叠批、保留其余批原预测；剩余批不足原门槛则转待补卷，添新批补卷后重新揭榜。榜单按各批等权平均绝对误差排榜，揭榜前不开放（`/blind/events/{id}/leaderboard`）。完整口径见 [BUSINESS.md](BUSINESS.md) 的“峰高模型盲评”。
+
+测试（依赖见 `backend/requirements.txt`，在仓库根目录；隔离模式 `-I` 下若依赖装在独立目录，用 `BLIND_TEST_LIBS` 指向该目录）：
+
+```sh
+python3.11 -I test-artifacts/yangyang-canopy-cross/tests/blind_domain_checks.py -v
+BLIND_TEST_LIBS=<依赖目录> python3.11 -I \
+  test-artifacts/yangyang-canopy-cross/tests/blind_flow_checks.py -v
+```
+
 ## 代码与配置
 
 - `backend/src/domain` 实现数据规范、模拟样本和业务算法。

@@ -16,7 +16,7 @@ SPEC = {
         {"key": "min_rows", "label": "组合最少训练缝位数", "default": 6, "min": 2, "max": 40, "step": 1},
         {"key": "min_lots", "label": "组合最少训练批次数", "default": 2, "min": 2, "max": 8, "step": 1},
     ],
-    "modules": {"datasets": "缝位抽检台账", "runs": "交叉构造运行", "results": "组外误差与支持度", "reviews": "复检交接"},
+    "modules": {"datasets": "缝位抽检台账", "runs": "交叉构造运行", "results": "组外误差与支持度", "reviews": "复检交接", "blind": "峰高模型盲评"},
     "limitation": "估计针对同一张挂和测量口径下的新裁缝批次。交叉系数用于预测，复检仍需实测。",
     "dataset_name": DEMO_FILENAME,
     "recommendation": "先复核整批留出的误差与交叉覆盖率，再交接待抽检清单，按回退提示补抽组合。",
